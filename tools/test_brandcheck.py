@@ -33,7 +33,6 @@ def good_tokens(name="acme"):
             "body": {"family": "Inter", "weight": 500, "source": "Google Fonts"},
             "script": {"family": "Brittany Signature", "source": "shared drive"},
         },
-        "kit": {k: "v1" for k in bc.KIT_COMPONENTS},
         "marks": ["highlight-block", "connector"],
     }
 
@@ -138,12 +137,6 @@ class BrandTests(unittest.TestCase):
         t["status"] = "final"
         errs = bc.validate_brand(make_brand(self.root, tokens=t))
         self.assertIn("acme: status must be 'draft' or 'approved', got 'final'", errs)
-
-    def test_every_kit_component_required(self):
-        t = good_tokens()
-        del t["kit"]["roadmap"]
-        errs = bc.validate_brand(make_brand(self.root, tokens=t))
-        self.assertIn("acme: kit missing component 'roadmap'", errs)
 
     def test_unknown_mark_rejected(self):
         t = good_tokens()

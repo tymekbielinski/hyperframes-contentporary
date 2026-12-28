@@ -16,7 +16,7 @@ PALETTE_ROLES = {
     "accentScript": None,
     "status": ["ok", "x"],
 }
-KIT_COMPONENTS = ["title", "subtitle", "lower-third", "side-text", "cta-youtube", "roadmap"]
+
 KNOWN_MARKS = [
     "highlight-block", "scribble-underline", "underline", "curved-arrow", "connector",
     "status-chip", "script-word", "strike", "ring", "group-outline", "tool-chip",
@@ -156,11 +156,6 @@ def validate_brand(brand_dir: Path) -> list:
         for field in fields:
             if field not in spec:
                 errors.append(f"{folder}: fonts.{role} missing {field}")
-
-    kit = t.get("kit") or {}
-    for comp in KIT_COMPONENTS:
-        if not isinstance(kit.get(comp), str) or not kit.get(comp):
-            errors.append(f"{folder}: kit missing component {comp!r}")
 
     marks = t.get("marks") or []
     if not marks:

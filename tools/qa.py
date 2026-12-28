@@ -224,7 +224,7 @@ def check_captions(project, brief, rows):
     layers += [f"storyboard.md line {r['line']}: row of type {r['type']!r}" for r in rows
                if r["type"].strip().lower() in ("caption", "captions")]
     if fmt == "long-form":
-        return result(7, layers, "long-form: no caption layer except kit.lower-third")
+        return result(7, layers, "long-form: no caption layer")
     if brief.get("captions") is True:
         return result(7, [] if layers else ["captions: true but no caption layer found (id/class 'captions' or data-captions)"])
     return result(7, layers, "Shorts: captions: false")

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 SIZES = {"long-form": (1920, 1080), "shorts": (1080, 1920)}
 GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"
-FORMAT_ONLY = {"shorts": "shorts", "kit": "long-form"}   # lib/<dir>/ modules that load in one format only
+FORMAT_ONLY = {"shorts": "shorts"}   # lib/<dir>/ modules that load in one format only
 
 BRIEF = """# BRIEF — {slug}
 

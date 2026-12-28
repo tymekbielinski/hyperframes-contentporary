@@ -20,8 +20,7 @@ density and motion live in `standards/formats/`; this file only says what the st
 3. **BODY (bulk)** — follows the script's bullet outline, not a word-for-word read. Each beat =
    one idea on screen. Demonstration over tutorial: show the systematic thinking (research method,
    the breakdown, the rebuild) — don't teach step-by-step tactics that attract non-buyers.
-4. **CTA #1** — placed right after the first body point, verbatim per the script. Long-form uses the
-   `cta-youtube` kit template; every CTA in a video uses the identical treatment.
+4. **CTA #1** — placed right after the first body point, verbatim per the script. Every CTA in a video uses the identical treatment.
 5. **PAYOFF + CTA #2 (outro)** — restate the result/insight, close with the verbatim outro CTA.
 
 ## Tone
