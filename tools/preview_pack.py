@@ -276,7 +276,7 @@ def render_html(slug, fmt, items, drafts, density, critique, qa, exceptions, not
                 parts.append(f"<tr><td>?</td><td colspan='3' class='fail'>UNKNOWN — unreadable check entry: {e(str(c))}</td></tr>")
                 continue
             finds = c.get("findings") if isinstance(c.get("findings"), list) else []
-            parts.append(f"<tr><td>{e(str(c.get('n')))}</td><td>{e(str(c.get('name')))}</td><td class='{'pass' if c.get('status') in ('PASS', 'WAIVED') else 'fail'}'>{e(str(c.get('status')))}</td>"
+            parts.append(f"<tr><td>{e(str(c.get('n')))}</td><td>{e(str(c.get('name')))}</td><td class='{'pass' if c.get('status') in ('PASS', 'WAIVED', 'N/A') else 'fail'}'>{e(str(c.get('status')))}</td>"
                          f"<td>{'<br>'.join(e(str(f)) for f in finds[:5])}</td></tr>")
         parts.append("</table>")
         if qa.get("warnings"):

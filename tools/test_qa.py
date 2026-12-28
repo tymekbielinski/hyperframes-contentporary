@@ -72,6 +72,9 @@ def with_slots(index):
     return out
 
 
+LONG_FORM_PASS = {n: "N/A" if n in qa.SHORTS_ONLY else "PASS" for n in range(1, 12)}   # 5/6: design-first long-form
+
+
 def clean_probe(project, fmt):
     return {"timelines": 2, "tweens": 4, "samples": 24, "findings": []}
 
@@ -152,12 +155,39 @@ class GateTests(unittest.TestCase):
     def status(self, report):
         return {c["n"]: c["status"] for c in report["checks"]}
 
+    def as_shorts(self):
+        """Declare the fixture a Short: checks 5 and 6 (blur law, easing vocabulary) apply to Shorts only."""
+        brief = (self.p / "BRIEF.md").read_text()
+        (self.p / "BRIEF.md").write_text(brief.replace("format: long-form", "format: shorts", 1))
+
     def test_good_project_passes_all_ten(self):
         r = self.gate()
-        self.assertEqual(self.status(r), {n: "PASS" for n in range(1, 12)}, qa.format_report(r))
+        self.assertEqual(self.status(r), LONG_FORM_PASS, qa.format_report(r))
+        self.assertEqual(r["checks"][4]["note"], "SKIP (design-first: long-form)")
         self.assertTrue(r["ok"])
         self.assertTrue((self.p / "renders" / "qa-report.json").is_file())
         self.assertIn("RESULT: PASS", qa.format_report(r))
+
+    def test_long_form_is_design_first_for_checks_5_and_6(self):
+        """Raw GSAP eases and an untagged blur() are the designer's choice in long-form (N/A, gate passes);
+        the same scene in a Short still fails the blur law and the easing vocabulary."""
+        (self.p / "compositions" / "01-hook.html").write_text(SCENE.replace(' data-blur-reason="glow"', "").replace(
+            "  window.__timelines",
+            "  tl.fromTo('#h1', { filter: 'blur(12px)' }, { filter: 'blur(0px)', duration: 0.4, ease: \"expo.out\" }, 0);\n"
+            "  tl.to('#h1', { y: -20, duration: 0.6, ease: \"cubic-bezier(0.2, 0.8, 0.2, 1)\" }, 0.5);\n"
+            "  window.__timelines"))
+
+        def probe(project, fmt):
+            return {"timelines": 2, "tweens": 4, "samples": 24, "findings": [
+                {"check": 5, "message": "main h1#h1: CSS filter blur() without data-blur-reason", "t": 0.1},
+                {"check": 6, "message": "main: tween on h1#h1 at 0.5 s uses a raw curve", "t": None}]}
+        r = self.gate(probe=probe)
+        self.assertEqual(self.status(r), LONG_FORM_PASS, qa.format_report(r))
+        self.assertTrue(r["ok"], qa.format_report(r))
+        self.assertEqual((r["checks"][4]["findings"], r["checks"][5]["findings"]), ([], []))
+        self.as_shorts()
+        st = self.status(self.gate(probe=probe))
+        self.assertEqual((st[5], st[6]), ("FAIL", "FAIL"))
 
     def test_check_1_hyperframes_check_failure(self):
         os.environ["FAKE_HF_CHECK"] = "1"
@@ -184,6 +214,9 @@ class GateTests(unittest.TestCase):
             "<template><div id=\"root\" data-composition-id=\"02-proof\"><svg><filter><feGaussianBlur stdDeviation=\"3\"/></filter></svg></div>\n"
             "<script>var x = Math.random(); tl.to('#a', { x: 1, duration: 1, ease: \"power2.out\" });</script></template>\n")
         st = self.status(self.gate())
+        self.assertEqual((st[4], st[5], st[6]), ("FAIL", "N/A", "N/A"))   # long-form: 5/6 are Shorts-only
+        self.as_shorts()
+        st = self.status(self.gate())
         self.assertEqual((st[4], st[5], st[6]), ("FAIL", "FAIL", "FAIL"))
         r = self.gate()
         self.assertTrue(r["checks"][3]["findings"][0].startswith("compositions/02-proof.html:2: non-deterministic"), r["checks"][3])
@@ -193,6 +226,7 @@ class GateTests(unittest.TestCase):
             return {"findings": [{"check": 5, "message": "main div#x: CSS filter blur() without data-blur-reason", "t": 1.5},
                                  {"check": 6, "message": "main: tween on div#y at 2 s has no ease", "t": None},
                                  {"check": 10, "message": "p#g: centred gradient text ...", "t": 0.5}]}
+        self.as_shorts()
         r = self.gate(probe=probe)
         self.assertEqual(r["checks"][4]["findings"], ["runtime @ 1.5 s: main div#x: CSS filter blur() without data-blur-reason"])
         self.assertEqual(r["checks"][5]["findings"], ["runtime: main: tween on div#y at 2 s has no ease"])
@@ -202,11 +236,15 @@ class GateTests(unittest.TestCase):
         def probe(project, fmt):
             raise qa.runtime_probe.ProbeError("no timeline registered on window.__timelines")
         st = self.status(self.gate(probe=probe))
+        self.assertEqual((st[5], st[6], st[10]), ("N/A", "N/A", "FAIL"))
+        self.as_shorts()
+        st = self.status(self.gate(probe=probe))
         self.assertEqual((st[5], st[6], st[10]), ("FAIL", "FAIL", "FAIL"))
 
     def test_probe_failure_message_and_empty_probe(self):
         def probe(project, fmt):
             raise qa.runtime_probe.ProbeError("probe saw 0 tweens — nothing to check (empty composition?)")
+        self.as_shorts()
         r = self.gate(probe=probe)
         for i in (4, 5, 9):
             self.assertEqual(r["checks"][i]["status"], "FAIL")
@@ -267,6 +305,7 @@ class GateTests(unittest.TestCase):
     def test_static_scan_failure_fans_out_and_report_is_written(self):
         fake_root = Path(self.tmp.name) / "fake-root"          # no tools/lawscan.js there: node prints no JSON
         (fake_root / "tools").mkdir(parents=True)
+        self.as_shorts()                                       # checks 5 and 6 apply to Shorts only
         with mock.patch.object(qa, "ROOT", fake_root):
             r = self.gate()
         for n in (4, 5, 6, 10):
@@ -317,6 +356,7 @@ class GateTests(unittest.TestCase):
 
         def probe(project, fmt):
             raise qa.runtime_probe.ProbeError("no timeline registered on window.__timelines")
+        self.as_shorts()                                  # check 5 applies to Shorts only
         r = self.gate(probe=probe)
         st = self.status(r)
         self.assertEqual((st[1], st[5], st[10]), ("FAIL", "FAIL", "FAIL"))
@@ -495,6 +535,7 @@ class GateTests(unittest.TestCase):
 
     def test_overlay_runtime_findings_reach_checks_5_6_10(self):
         self.add_overlay()
+        self.as_shorts()                                  # checks 5 and 6 apply to Shorts only
         r = self.gate(probe=overlay_probe({"samples": 30, "errors": ["ReferenceError: HFText is not defined"], "findings": [
             {"check": 5, "message": "lt div#line: CSS filter blur() without data-blur-reason", "t": 1.0},
             {"check": 6, "message": "lt: tween on div#line at 0 s has no ease", "t": None},
@@ -509,12 +550,15 @@ class GateTests(unittest.TestCase):
     def test_clean_overlay_passes_all_ten(self):
         self.add_overlay()
         r = self.gate(probe=overlay_probe({"samples": 30, "findings": [], "errors": []}))
-        self.assertEqual(self.status(r), {n: "PASS" for n in range(1, 12)}, qa.format_report(r))
+        self.assertEqual(self.status(r), LONG_FORM_PASS, qa.format_report(r))
         self.assertTrue((self.p / "renders" / "qa-overlays" / "lt.mp4").is_file())
 
     def test_overlay_that_was_not_probed_or_failed_to_probe_is_infra(self):
         self.add_overlay()
         r = self.gate()                                   # clean_probe knows nothing about the overlay
+        self.assertIn(qa.Infra(f"runtime probe did not cover {OVERLAY_REL}"), r["checks"][9]["findings"])
+        self.as_shorts()                                  # checks 5 and 6 apply to Shorts only
+        r = self.gate()
         for i in (4, 5, 9):
             self.assertIn(qa.Infra(f"runtime probe did not cover {OVERLAY_REL}"), r["checks"][i]["findings"])
         r = self.gate(probe=overlay_probe({"error": "no timeline registered on window.__timelines"}))

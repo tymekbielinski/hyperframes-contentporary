@@ -1,5 +1,11 @@
 # Format Profile — Long-form
 
+**Design-first** (Tymek, 2026-10-06; `standards/core/pipeline.md` §Long-form). Each scene is designed
+freely by one agent from the reference stills, the brand palette and the gradient rule, and HyperFrames only
+renders it. The catalogue below is the shared vocabulary for storyboards and reference lookup, not a list
+of templates; the kit is required only for the CTA and the chapter roadmap; the motion values are reference
+measurements, not requirements. The hard rules are in the pipeline's Scene designer brief.
+
 Applies to long-form videos (16:9, 1920×1080, 30 fps) for every brand. Inherits
 `standards/core/motion.md`; supplies the long-form values. Source: frame-by-frame measurement of
 Tymek's editor's After Effects video (youtube.com/watch?v=HrYMfy6MZtA) plus Tymek's corrections —
@@ -16,9 +22,9 @@ The quality bar is **smoothness**. Scenes may run long and need not be very dyna
 
 | Kind | Types | Built with |
 |---|---|---|
-| Templated kit | full-screen title · subtitle / step card · lower third (key lines only) · side screen text (1–6 points) | `lib/kit` (see `## Kit` below); new variants per video allowed |
-| Recurring devices | chapter roadmap · CTA template | `lib/kit` |
-| Custom | screenshot-focus · diagram/flow · comparison split · proof clip · counter/odometer · mini animations | see `## Custom catalogue` below (A–D) |
+| Common devices | full-screen title · subtitle / step card · lower third (key lines only) · side screen text (1–6 points) | designed per scene; the `lib/kit` components (see `## Kit` below) are optional starting points |
+| Recurring devices | chapter roadmap · CTA template | `lib/kit` — required, so they look identical across videos |
+| Custom | screenshot-focus · diagram/flow · comparison split · proof clip · counter/odometer · mini animations | designed per scene; vocabulary in `## Custom catalogue` below (A–D) |
 | Screen recording | full-frame framed card on plain ground | graphics on top **only on request** |
 
 - **Screenshot-focus:** a real (or faithfully recreated) UI card, sharp, on a blurred and dimmed
@@ -35,20 +41,22 @@ The quality bar is **smoothness**. Scenes may run long and need not be very dyna
 
 ## Kit — `lib/kit`
 
-Templated graphics and the two recurring devices are kit calls:
+The two recurring devices — `HFKit.ctaYoutube` and `HFKit.roadmap` — are **required** kit calls: every CTA and
+every roadmap visit looks identical across videos. `HFKit.title`, `subtitle`, `lowerThird` and `sideText` are
+**optional** starting points a designer may use, adapt or ignore. A kit call:
 `HFKit.<component>(tl, host, { format: "long-form", at, … })` builds the layout inside `host` (a 1920×1080
 box), adds its tweens to the scene's paused timeline and returns `{ dur, … }` (seconds from `at` until it has
 settled). API and contract: `lib/README.md`. A brand picks one variant per component (`tokens.json` `kit`);
 new variants are added to the shared kit and become available to every brand.
 
-| Component | Variant | Placement | Layout (1920×1080) | Motion |
-|---|---|---|---|---|
-| `HFKit.title` | `glow-center` | full-frame | one centred line, 104 px (9.6 % H), warm ambient top glow; optional scribble underline under one word (`underline: <word index>`, measured with `HFText.measureWidth`, so it also builds inside a `display:none` scene) | glow title (pop 70 %, settle 0.4 s `ease.glow`, +430 ms per word); underline one chain gap after it settles (`ease.sweep`) |
-| `HFKit.subtitle` | `glass-pill-script` | full-frame | glass pill ≥ 770 px (40 % W) centred on the grid ground; script kicker 72 px (6.7 % H) over the title, 92 px (8.5 % H), in `accent.text` | card entrance (0.43 s `ease.card`) → script write-on at +0.3 s (135 ms/letter) → glow title one chain gap later |
-| `HFKit.lowerThird` | `key-line` | over-footage | one key line, 50 px (4.6 % H) body font, centred, baseline ≈ 95 % H; one white → `accent.text` gradient across the line | word entrance; fades out (0.43 s `ease.enter`), gone at `out` |
-| `HFKit.sideText` | `grid-panel-chips` | over-footage | grid panel 0–928 px (48 % W); 90 px glass number chips at x 115, rows every 145 px from y 140; labels 48 px (4.4 % H) at x 277, one line each (620 px wide, no wrap); 1–6 points; the face stays on the right | panel slides 80 px + fades (0.6 s `ease.enter`); each point = status chip + its label word by word 0.1 s later, one point every two chain gaps unless each `items[i].at` is given |
-| `HFKit.ctaYoutube` | `watch-page-dive` | full-frame, transforms the footage | the face footage inside the player rect of a real watch-page screenshot (`page: {src, width, height, player, link}`; both rects in page pixels and inside the page, else a named error) | scale to 0.80 (0.5 s) → hold 0.5 s → dive 2× onto the link (0.6 s) → hold 1.7 s → back (0.6 s) → hold 0.5 s → face (0.5 s): 4.9 s, all `ease.camera`; a DOM camera, no motion blur on the dive |
-| `HFKit.roadmap` | `wave-nodes` | full-frame | system name (92 px caps, wraps within 1300 px, two lines for a long name) above a glowing wavy path that runs 400 px past both ends of the world, so its ends never show; numbered nodes every 640 px (3–6 steps); 250×290 icon cards docked on their nodes | `visit: 0` intro: title word by word, path draws 1.2 s `ease.sweep`, each node pops (0.48 s `ease.enter`) as the line reaches it; `visit: k`: opens on visit k−1's end state, card k docks (card entrance), camera travels 1.6 s `ease.camera` to card k at 1.8× (the card reads ≈ 450 px on screen) |
+| Component | Variant | Placement | Layout (1920×1080) | Motion | Long-form use |
+|---|---|---|---|---|---|
+| `HFKit.title` | `glow-center` | full-frame | one centred line, 104 px (9.6 % H), warm ambient top glow; optional scribble underline under one word (`underline: <word index>`, measured with `HFText.measureWidth`, so it also builds inside a `display:none` scene) | glow title (pop 70 %, settle 0.4 s `ease.glow`, +430 ms per word); underline one chain gap after it settles (`ease.sweep`) | optional |
+| `HFKit.subtitle` | `glass-pill-script` | full-frame | glass pill ≥ 770 px (40 % W) centred on the grid ground; script kicker 72 px (6.7 % H) over the title, 92 px (8.5 % H), in the `accent.text` → `accent.block` gradient (kicker: `accentScript` → `accent.block`) | card entrance (0.43 s `ease.card`) → script write-on at +0.3 s (135 ms/letter) → glow title one chain gap later | optional |
+| `HFKit.lowerThird` | `key-line` | over-footage | one key line, 50 px (4.6 % H) body font, centred, baseline ≈ 95 % H; one white → `accent.text` gradient across the line | word entrance; fades out (0.43 s `ease.enter`), gone at `out` | optional |
+| `HFKit.sideText` | `grid-panel-chips` | over-footage | grid panel 0–928 px (48 % W); 90 px glass number chips at x 115, rows every 145 px from y 140; labels 48 px (4.4 % H) at x 277, one line each (620 px wide, no wrap); 1–6 points; the face stays on the right | panel slides 80 px + fades (0.6 s `ease.enter`); each point = status chip + its label word by word 0.1 s later, one point every two chain gaps unless each `items[i].at` is given | optional |
+| `HFKit.ctaYoutube` | `watch-page-dive` | full-frame, transforms the footage | the face footage inside the player rect of a real watch-page screenshot (`page: {src, width, height, player, link}`; both rects in page pixels and inside the page, else a named error) | scale to 0.80 (0.5 s) → hold 0.5 s → dive 2× onto the link (0.6 s) → hold 1.7 s → back (0.6 s) → hold 0.5 s → face (0.5 s): 4.9 s, all `ease.camera`; a DOM camera, no motion blur on the dive | required |
+| `HFKit.roadmap` | `wave-nodes` | full-frame | system name (92 px caps, wraps within 1300 px, two lines for a long name) above a glowing wavy path that runs 400 px past both ends of the world, so its ends never show; numbered nodes every 640 px (3–6 steps); 250×290 icon cards docked on their nodes | `visit: 0` intro: title word by word, path draws 1.2 s `ease.sweep`, each node pops (0.48 s `ease.enter`) as the line reaches it; `visit: k`: opens on visit k−1's end state, card k docks (card entrance), camera travels 1.6 s `ease.camera` to card k at 1.8× (the card reads ≈ 450 px on screen) | required |
 
 **Light ground** (`mode: light`): every component drops its glow — titles in dark `text.primary` (word
 entrance), the subtitle's title on an `accent.block` marker, the lower third on a frosted white pill, a
@@ -62,13 +70,15 @@ containing `caption` (QA check 7).
 
 ## Custom catalogue
 
-Built per moment from `camera` / `marks` / `text` primitives, in the chosen palette (dark or light
-ground). Measured from 6 of Tymek's editor-animated videos plus the reference
-(`docs/research/2026-10-03-custom-animation-catalogue.md`). Pick the simplest type that proves the
-point: A and B first, C for structure, D when the face should stay on screen.
+The shared vocabulary for storyboards and reference lookup: each row describes what the reference videos
+do, measured from 6 of Tymek's editor-animated videos plus the reference
+(`docs/research/2026-10-03-custom-animation-catalogue.md`). A storyboard row cites an ID (QA check 11) so
+its designer gets the right reference stills; the designer then builds the scene freely, in the chosen
+palette (dark or light ground), with or without the `lib/` primitives. Pick the simplest type that proves
+the point: A and B first, C for structure, D when the face should stay on screen.
 
 Evidence for every ID (and every kit component) — reference stills, measured ranges and a quality bar —
-is in `references/patterns/<ID>.md`; look at it before building the pattern.
+is in `references/patterns/<ID>.md`; the designer studies its stills before designing the scene.
 
 **A. Proof on real UI**
 
@@ -144,7 +154,11 @@ scored to a beat grid here.
 - **Shared canvas:** a long argument is one composition the face cuts into (2–6 s cut-ins). On
   return, the canvas is where it would have been had it kept running.
 
-## Motion values
+## Motion values (reference measurements)
+
+Measured on the references; a designer may use them as a starting point but they are not requirements in
+long-form — easing and blur are the designer's choice (`standards/core/motion.md` 4L/5L). The `ease.*`
+token names remain in use by the kit's two required devices and by Shorts.
 
 | Token | Value |
 |---|---|
@@ -163,13 +177,14 @@ scored to a beat grid here.
 | card entrance | rise 35–40 px at 720p, 0.43 s `ease.card`, brightens and sharpens |
 | chain gap | 450–500 ms between linked beats; peer sets (e.g. three ✕ chips) land together |
 | odometer | `ease.enter`, 2.2–7 s, lands on the spoken number |
-| motion blur | directional `HFMotionBlur`, shutter per move: ordinary legs 90° (`HFMotionBlur.profilePreset("long-form", "leg")`, reads as ≈ none); whips 180° (`"whip"`); odometer digit roll 144° (`"roll"`) |
-| backdrop defocus | blur σ ≈ 4.5 px at 1080p + brightness → 0.6 over 0.5 s, front-loaded (`focus`) |
+| motion blur | measured shutter per move, available as `HFMotionBlur` presets (not required): ordinary legs 90° (`HFMotionBlur.profilePreset("long-form", "leg")`, reads as ≈ none); whips 180° (`"whip"`); odometer digit roll 144° (`"roll"`) |
+| backdrop defocus | blur σ ≈ 4.5 px at 1080p + brightness → 0.6 over 0.5 s, front-loaded |
 | screenshots | axis-aligned in bordered cards; dark ground: light halo, no dark drop shadow; light ground: soft neutral shadow from `surface.halo` |
 
 **Ground mode.** Every glow in this profile (glow title, glowing roadmap path, title halos) applies to the dark ground. On a light-ground palette (`mode: light`) glow is replaced by marks: dark `text.primary`, scribble underline, marker or tag block — see `brands/<brand>/brand.md`.
 
-**Not used in long-form:** light leaks, masked wipes, dissolves/crossfades, overshoot.
+**Not used in long-form:** light leaks, white flashes, camera shake, masked wipes, dissolves/crossfades,
+overshoot.
 
 ## Captions
 None. Spoken words appear on screen only as a **lower third for key lines** (`kit.lower-third`).
@@ -185,9 +200,11 @@ Proof-clip words are the client's quote, not captions.
 
 ## Checklist (run with `standards/core/qa.md`)
 - [ ] Hook ≥ 60 % graphics, no face gap > 6 s; body gaps ≤ 30 s (screen-share exempt; punch-ins do not count)
-- [ ] Every motion uses a named `ease.*` token; no overshoot
-- [ ] Camera moves → holds → moves; each full-frame scene is still for its last 0.3–1 s
+- [ ] Smooth easing (designer's choice), no overshoot; blur only for focus, depth or glow, never a fake camera move; nothing from the **Not used in long-form** list
+- [ ] Text builds word by word or by line, never per character (digit rolls are fine)
+- [ ] Camera moves → holds → moves; each full-frame scene is still for at least its last 0.4 s
 - [ ] Words land on their spoken word; cards lead their phrase by 0.3–0.5 s
 - [ ] No captions except key-line lower thirds
-- [ ] All CTAs use the identical `cta-youtube` treatment
-- [ ] Colours and fonts come from the brand palette/font chosen in the BRIEF (plus declared overrides)
+- [ ] All CTAs use the identical `cta-youtube` treatment; chapter roadmaps use `HFKit.roadmap`
+- [ ] Colours and fonts come from the brand palette/font chosen in the BRIEF (plus declared overrides); accent colour is never flat (brand gradient rule)
+- [ ] UI is real or a faithful recreation, never invented UI posing as real

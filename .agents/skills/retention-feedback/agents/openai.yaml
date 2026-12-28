@@ -1,0 +1,7 @@
+interface:
+  display_name: "Retention Feedback"
+  short_description: "Find pure cuts that keep viewers watching"
+  default_prompt: "Use $retention-feedback on this transcript and list the cuts by priority."
+
+policy:
+  allow_implicit_invocation: true
