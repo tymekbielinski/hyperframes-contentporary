@@ -78,6 +78,7 @@ go into root `lib/` first, then re-sync.
 - **`HFMarks.swap` interpolates numeric props only.** A `var(--hf-…)` colour value is not
   interpolated: it flips at `T`. For a colour change use an attribute/class swap styled by the brand
   variable (as `HFText.accentWord` does with `data-hf-accent`).
+- **Accent colour is a gradient, never flat** (brand rule). Kit markers use `accent.glow → block → text` (180deg); accent/script text (`HFText.accentWord`, kit script, subtitle title, side-text numbers) uses `accent.text → accent.block` (script: `accentScript → accent.block`) via `background-clip:text`, set on the glyph holder *and* its split `span`s (a span with its own opacity layer drops an inherited clip). Glow on such text is a `filter`, never `text-shadow`.
 - **`HFWipe` writes `host.style.filter` every frame** of its phases. Do not put `HFText.defocus`, a
   glow filter or any other filter on the same host — wrap one in the other instead.
 

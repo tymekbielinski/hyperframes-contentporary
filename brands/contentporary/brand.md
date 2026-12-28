@@ -21,6 +21,14 @@ Every Contentporary video keeps these, whatever palette or headline font it pick
 - **Accent words:** a sharp-cornered `accent.block` behind a key stat or phrase, or a payoff word in
   the signature script (`accentScript`), negative in the accent colour, positive in `status.ok` — as text colour on the dark ground; on the
   light ground `status.ok` is a fill (block, underline, chip) behind dark `text.primary`.
+- **Accent colour is never one flat colour** (Tymek, 2026-10-06). Highlight blocks and coloured
+  (accent) text always use a top-to-bottom vertical gradient within the palette's accent roles. In
+  `red`:
+  - **Blocks:** lighter on top, `linear-gradient(180deg, accent.glow #F96E71 0%, accent.block #F26666 50%, accent.text #D74B50 100%)`.
+  - **Accent text and script:** lighter at the bottom, `linear-gradient(180deg, accent.text #D74B50 0%, accent.block #F26666 100%)` applied with `background-clip: text`. Put any glow on as a `drop-shadow` filter, because a `text-shadow` would sit on top of the clipped gradient.
+
+  Other palettes run the same directions between their own `accent.glow`, `accent.block` and
+  `accent.text`. White text stays solid `text.primary`.
 - **Marks:** highlight block, scribble underline, underline, curved arrow, curved/elbow connectors
   that draw, ✕/✓ status chips, script payoff word, strike-through. Shorts also use the reel set:
   ring, group outline, tinted tool chips.

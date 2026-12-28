@@ -31,8 +31,9 @@ This repo is shared by the Contentporary team on GitHub
 3. Read, in order: `standards/core/motion.md` (core motion law), the format profile
    (`standards/formats/long-form.md` or `shorts.md`), the brand (`brands/<brand>/brand.md`,
    `tokens.json`, the chosen palette), then `standards/core/pipeline.md`.
-4. **Motion blur is never a Gaussian.** Movement blur uses `lib/motion-blur.js` (`HFMotionBlur`).
-   Gaussian blur only with `data-blur-reason` = `focus`, `glow` or `wipe` (Shorts: wipe feather and element smear).
+4. **Shorts: motion blur is never a Gaussian.** Movement blur uses `lib/motion-blur.js` (`HFMotionBlur`).
+   Gaussian blur only with `data-blur-reason` = `focus`, `glow` or `wipe` (wipe feather and element smear).
+   Long-form blur and easing: `standards/core/motion.md` (4L/5L).
 5. Long-form never has running captions (key-line lower thirds only). Shorts captions follow the
    BRIEF's `captions` flag.
 6. Every video passes `standards/core/qa.md` (automated gate `python3 tools/qa.py videos/<slug>`, agent critique loop, then sign-off by whoever ran the build).
@@ -41,16 +42,19 @@ This repo is shared by the Contentporary team on GitHub
 8. New client → `brands/_template/README.md`. Validate any brand with
    `python3 tools/brandcheck.py brands/<name>`.
 9. `videos/*` made before 2026-10-03 are frozen references; don't migrate or restyle them.
-10. **Look before building.** Every long-form storyboard row cites a pattern ID (QA check 11); open its card in
-    `references/patterns/` and study the stills first, and run `tools/ref_board.py` in the critique loop.
+10. **Look before building.** Every long-form storyboard row cites a pattern ID (QA check 11); open the
+    reference stills for each row's pattern (`references/patterns/`) and design the scene freely from them;
+    `tools/ref_board.py` is still used in the critique loop.
     New reference videos are added with `tools/ref_ingest.py` (`references/README.md`).
+
+Long-form is design-first: see `standards/core/pipeline.md` §Long-form.
 
 ## Shared library — `lib/`
 
 Shared by every brand and video; styled only by brand tokens (CSS variables from `lib/brand.js`).
 Modules: `profile.js` (format eases + timings), `motion-blur.js`, `camera.js`, `marks.js`, `text.js`,
 `brand.js`, `shorts/wipe.js`, and the long-form kit `kit/` (`HFKit.title`, `subtitle`, `lowerThird`,
-`sideText`, `ctaYoutube`, `roadmap` — templated graphics are kit calls) — API and load order in
+`sideText`, `ctaYoutube`, `roadmap` — long-form requires only `ctaYoutube` and `roadmap`; the rest are optional) — API and load order in
 `lib/README.md`. Never hand-edit a project's copy; improvements go into root `lib/` first, then re-sync. `python3 tools/sync_lib.py videos/<slug>` copies the
 modules listed in `lib/manifest.json` and writes `lib.lock`; `--check` fails on any drift.
 

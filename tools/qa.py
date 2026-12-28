@@ -22,8 +22,12 @@ within ±1.5 frames of its row; full-frame rows with no slot (or a Short's grid 
 "nothing measured", a FAIL. The report records generated_at, the render inspected and inputs_hash (see
 tools/project.py inputs_hash) so the preview pack can tell a stale report.
 
-Writes renders/qa-report.json (read by tools/preview_pack.py). Exit 0 only when every check is PASS
-or WAIVED. A BRIEF exception "check <n>: <reason>" waives check n; "check <n> [<text>]: <reason>"
+Long-form is design-first (standards/core/pipeline.md §Long-form): checks 5 (blur law) and 6 (easing
+vocabulary) apply to Shorts only. On a long-form project they report status N/A with the note
+"SKIP (design-first: long-form)" and count as passing, unlike the SKIP of checks 9/10 without a render.
+
+Writes renders/qa-report.json (read by tools/preview_pack.py). Exit 0 only when every check is PASS,
+WAIVED or N/A. A BRIEF exception "check <n>: <reason>" waives check n; "check <n> [<text>]: <reason>"
 waives only the findings that contain <text> as a whole path or word. Every other exception is listed, not
 applied. Infrastructure findings (class Infra: probe/render/scan failures, internal errors, the placeholder
 guard) are never waived. Each check is isolated: an exception inside one is a FAIL of that check.
@@ -61,6 +65,9 @@ PLACEHOLDER = re.compile(r"""\bid\s*=\s*["']hf-placeholder["']""")
 PLACEHOLDER_MSG = "index.html: remove the scaffold placeholder #hf-placeholder now that scenes exist"
 BRAND_JS_TIMEOUT = 60  # s — `node lib/brand.js` (check 3)
 OVERLAY_DIR = "compositions/overlays"
+SHORTS_ONLY = (5, 6)    # blur law + easing vocabulary: long-form is design-first (qa.md §1)
+DESIGN_FIRST_NOTE = "SKIP (design-first: long-form)"
+OK_STATUSES = ("PASS", "WAIVED", "N/A")   # N/A: a check that does not apply to this format counts as passing
 CAPTION_LAYER = re.compile(r"""(?:\b(?:id|class)\s*=\s*["'][^"']*\bcaptions?\b[^"']*["']|\bdata-captions\b)""", re.I)
 
 
@@ -506,8 +513,8 @@ def run_gate(project, render=None, edit=None, probe_url=None, skip_render=False,
         return found + ([static_error] if static_error and n in (4, 5, 6, 10) else [])
 
     checks[4] = result(4, merged(4))
-    checks[5] = result(5, merged(5))
-    checks[6] = result(6, merged(6))
+    for n in SHORTS_ONLY:
+        checks[n] = result(n, [], DESIGN_FIRST_NOTE, status="N/A") if fmt == "long-form" else result(n, merged(n))
     checks[7] = result(7, [rows_error]) if rows_error else guarded(7, check_captions, project, brief, rows)
     checks[8] = result(8, [rows_error or brief_error]) if rows_error or brief_error else \
         guarded(8, check_density, project, edit, face_ref, threshold)
@@ -561,7 +568,7 @@ def run_gate(project, render=None, edit=None, probe_url=None, skip_render=False,
               "render": str(Path(render_path).resolve()) if render_path else None,
               # hashed last: the preview server may stamp data-hf-id attributes into project files during the probe
               "inputs_hash": pj.inputs_hash(project, root),
-              "ok": all(c["status"] in ("PASS", "WAIVED") for c in ordered)}
+              "ok": all(c["status"] in OK_STATUSES for c in ordered)}
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")
     tmp.write_text(json.dumps(report, indent=2) + "\n")
@@ -586,7 +593,7 @@ def format_report(r) -> str:
             [f"{rel}: {n} samples" if isinstance(n, int) else f"{rel}: {n}" for rel, n in (pr.get("overlays") or {}).items()]))
     if r["exceptions"]:
         lines.append("  exceptions (listed in the preview pack): " + "; ".join(map(str, r["exceptions"])))
-    failed = [c for c in r["checks"] if c["status"] not in ("PASS", "WAIVED")]
+    failed = [c for c in r["checks"] if c["status"] not in OK_STATUSES]
     lines.append("  RESULT: PASS" if r["ok"] else f"  RESULT: FAIL ({len(failed)} of {len(r['checks'])} checks not passing)")
     return "\n".join(lines)
 

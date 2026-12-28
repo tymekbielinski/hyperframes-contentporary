@@ -5,6 +5,9 @@
 never overrides a rule here. Replaces `context/motion-craft.md` and the brand-agnostic half of
 `context/design-system.md`.
 
+**Long-form is design-first** (2026-10-06, `standards/core/pipeline.md` §Long-form): laws 4 and 5 are
+Shorts-only; long-form follows **4L/5L** instead. Every other law applies to both formats.
+
 ## The law
 
 1. **Seek-safe or it doesn't ship.** One paused master timeline; helpers add tweens at explicit
@@ -17,7 +20,7 @@ never overrides a rule here. Replaces `context/motion-craft.md` and the brand-ag
    animation: stillness is used deliberately as contrast.
 3. **No overshoot by default.** No bounce, elastic or `back.out` unless the format profile names the
    exact exception.
-4. **Named easing vocabulary.** Every tween uses one of these names, whose values the format profile
+4. **Named easing vocabulary (Shorts only).** Every tween uses one of these names, whose values the format profile
    sets. No ad-hoc curves in compositions.
    - `ease.camera` — camera legs, pans, pushes, pulls.
    - `ease.enter` — element entrances (words, cards, chips, counters).
@@ -25,7 +28,10 @@ never overrides a rule here. Replaces `context/motion-craft.md` and the brand-ag
    - `ease.cut` — transitions between scenes inside a graphic (whips, wipes).
 
    A profile may add named extras (e.g. `ease.camera.slow`).
-5. **Blur law.**
+
+   **4L. Long-form easing.** Easing is the designer's choice — any GSAP ease or curve — as long as it reads
+   smooth: eases in and settles, no bounce (law 3).
+5. **Blur law (Shorts only).**
    - Blur that represents **movement** — camera legs, whips, fast element travel of static content, odometer digit
      roll — uses `HFMotionBlur` (`lib/motion-blur.js`): directional, along the per-pixel velocity,
      with the shutter set by the format profile. `HFMotionBlur` cannot texture an element whose
@@ -39,6 +45,10 @@ never overrides a rule here. Replaces `context/motion-craft.md` and the brand-ag
      - `wipe` — Shorts only: the masked wipe feather and element-level smear (see
        `standards/formats/shorts.md`).
    - A Gaussian standing in for a camera move is never acceptable.
+
+   **5L. Long-form blur.** Blur is allowed freely for focus, depth and glow (rack-defocus, words sharpening
+   in, depth of field, bloom), with no tagging and no `HFMotionBlur` requirement. It is never a fake camera
+   move. No light leaks, white flashes or camera shake.
 6. **Graphics sync to speech.** An element lands on its spoken word, up to 0.3 s early. Cards and
    nodes lead their phrase by 0.3–0.5 s. Cuts land on the key word ±0.1 s. On-screen text may
    paraphrase speech instead of quoting it.
@@ -46,13 +56,14 @@ never overrides a rule here. Replaces `context/motion-craft.md` and the brand-ag
    travel through one world. Over-footage layouts (lower third, side screen text, mini animations)
    animate on and off over the footage. The long-form CTA template is the other exception: it
    transforms the footage itself (scale into a player and back).
-8. **Settle, then hold.** A full-frame graphic is still for its last 0.3–1 s before it cuts out.
+8. **Settle, then hold.** A full-frame graphic is still for its last 0.3–1 s before it cuts out (long-form:
+   at least 0.4 s).
 9. **Credibility.** UI is a real screenshot or a faithful recreation of a real platform. Diagrams,
    data and illustration are free. Invented UI posing as real is not allowed. Exceptions are
    declared in the BRIEF (`exceptions:`) with a reason.
-10. **Two-pass build.** Lay the artifact out first; then annotate it in a visibly different register
-    (marks). Pass 2 may reinterpret pass 1 — recolouring existing elements is stronger than
-    rebuilding. Which marks and which colours come from the brand.
+10. **Two-pass build (craft note).** A strong default, not a requirement: lay the artifact out first, then
+    annotate it in a visibly different register (marks). Pass 2 may reinterpret pass 1 — recolouring
+    existing elements is stronger than rebuilding. Which marks and which colours come from the brand.
 
 ## The look — banned generic output
 
@@ -65,8 +76,10 @@ any of these fails review, in every format and for every brand:
 - **stock icons**, emoji or clip-art where a real screenshot, real logo or brand icon exists; generic
   illustrations standing in for UI.
 - Headlines of **more than two lines**, or paragraphs of on-screen text.
-- Default/library eases, bounce, elastic, spins, glitch, 3D flips, push slides, light leaks.
-- Glows, gradients or colours that are not in the brand palette chosen in the BRIEF.
+- Bounce, elastic, spins, glitch, 3D flips, push slides, light leaks, white flashes, camera shake.
+  Shorts also ban default/library eases (law 4); long-form picks its easing freely (4L).
+- Glows, gradients or colours that are not in the brand palette chosen in the BRIEF, and flat accent
+  colours: accent blocks and accent text always use the brand's gradient rule.
 - A graphic that restates the speech without adding proof, structure or emphasis.
 
 ## Craft notes (apply everywhere)
