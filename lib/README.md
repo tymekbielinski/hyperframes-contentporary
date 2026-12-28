@@ -3,8 +3,9 @@
 One motion library for every brand and both formats. Every module is a **pure function of time**
 (seek-safe: the renderer seeks frames in any order, across parallel workers), is **styled only by
 brand CSS variables**, and uses only the **closed easing vocabulary** of the format profile.
-Rules: `standards/core/motion.md` → `standards/formats/<format>.md`. Spec: §8 of
-`docs/superpowers/specs/2026-10-03-animation-workflow-design.md`.
+Optional: use a piece when it helps, never because it is here. The long-form rules it was built from
+(`standards/formats/long-form.md`, still named in some comments) are in the Git tag `before-rebuild`.
+Shorts rules: `standards/core/motion.md` → `standards/formats/shorts.md`.
 
 Plain browser scripts (each also loads in node for tests); GSAP must already be on the page. No
 other runtime dependencies.
@@ -165,8 +166,6 @@ no colour literal.
   in the BRIEF: `check 9 [<cta slot id>]: the CTA ends on live footage`.
 - **Hidden scenes:** a component measures its text even when the scene is `display:none` (the title underline,
   subtitle marker and lower-third gradient widths come from `HFText.measureWidth`), so build after the font gates below.
-- **Brand proof sheet:** `python3 tools/proof_sheet.py <brand>` builds `videos/proof-<brand>/` — title,
-  subtitle, lower third and side text in every palette — for onboarding approval.
 
 ### Kit snippets
 
@@ -233,7 +232,7 @@ index root does). Fonts first, then the call, then `HFText.ready()`, then regist
 </html>
 ```
 
-`python3 tools/kit_preview.py` writes both shapes (the exact GSAP URL is `new_video.GSAP`).
+The exact GSAP URL is `new_video.GSAP` in `tools/new_video.py`.
 
 ## Example — a long-form custom scene
 

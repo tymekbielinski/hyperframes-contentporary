@@ -51,7 +51,7 @@ STORYBOARD = """# Storyboard — {slug}
 
 The beat grid (`standards/core/pipeline.md`): one row per graphic, written from `transcript.json`
 and approved by the runner before any code. `placement` is `full-frame` or `over-footage`; `type` is a
-kit name or a catalogue ID (`standards/formats/long-form.md`). Times are seconds on the edit timeline.
+short name for the graphic. Times are seconds on the edit timeline.
 Check density on this table: `python3 tools/cadence_scan.py videos/{slug}`.
 Example row: `| 62.2 | 68.0 | "it's a system that prints…" | full-frame | roadmap | line draws 0–1.2 · node 1 docks 1.4 | ease.camera / ease.enter | — |`
 

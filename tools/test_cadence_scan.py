@@ -79,12 +79,7 @@ class EvaluateTests(unittest.TestCase):
             self.assertEqual(cs.evaluate("shorts", [(0, secs)], 100)[0]["ok"], ok, secs)
 
     def test_thresholds_match_the_profiles(self):
-        lf = (ROOT / "standards" / "formats" / "long-form.md").read_text()
         sh = (ROOT / "standards" / "formats" / "shorts.md").read_text()
-        self.assertIn("default 80", lf)
-        self.assertIn("≥ %d %% graphics" % round(cs.HOOK_MIN * 100), lf)
-        self.assertIn("no face-only gap > %d s" % cs.HOOK_GAP, lf)
-        self.assertIn("every ≤ %d s" % cs.BODY_GAP, lf)
         self.assertIn("QA band: %d–%d %%" % tuple(round(x * 100) for x in cs.SHORTS_BAND), sh)
 
 

@@ -1,4 +1,4 @@
-"""Ingest a reference video into the animation reference library (references/README.md).
+"""Turn a reference video into stills: find every cut and save frames of each shot.
 
 Usage:
   python3 tools/ref_ingest.py <video> --slug <slug> --title "<title>" --brand "<channel>"
@@ -9,12 +9,12 @@ Detects hard cuts (ffmpeg scene score > threshold), then writes references/video
   source.json   what the video is (file name only, never a path: media stays out of Git)
   shots.json    one draft shot per cut-to-cut span, together covering 0…duration
   stills/       JPEG stills per shot (960 px wide): entrance, middle, settled, + every 3 s on long shots
-  work/         contact + timeline sheets (gitignored) for the analyst
-An analyst then reviews every shot (references/README.md §Analyse) and runs tools/ref_index.py.
+  work/         contact + timeline sheets (gitignored): the whole video at a glance
 Refuses a slug that already exists — delete the folder to re-ingest.
 """
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -22,9 +22,11 @@ from datetime import date
 from pathlib import Path
 
 import media
-import refs
 
-ROOT = refs.ROOT
+ROOT = Path(__file__).resolve().parents[1]
+FORMATS = ("long-form", "shorts")
+GROUNDS = ("dark", "light", "mixed")
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MIN_SHOT = 0.3          # s — cuts closer than this to the previous edge are merged (flash frames)
 STILL_WIDTH = 960
 STILL_Q = 6             # ffmpeg -q:v for JPEG (2 best … 31 worst); ≈ 50–80 KB at 960 px
@@ -37,6 +39,12 @@ TL_SPAN = TL_COLS * TL_ROWS / TL_FPS     # s of source per timeline sheet (40)
 
 class IngestError(Exception):
     """Bad arguments, an existing slug, or a media failure."""
+
+
+def empty_shot(i: int, t_in: float, t_out: float) -> dict:
+    return {"id": f"s{i:03d}", "t_in": t_in, "t_out": t_out, "status": "draft", "kind": None, "pattern": None,
+            "placement": None, "stills": [], "layout": None, "motion": None, "colours": [], "marks": [],
+            "notes": "", "quality": ""}
 
 
 def shot_spans(cuts, duration: float, min_shot: float = MIN_SHOT) -> list:
@@ -119,10 +127,10 @@ def timeline_sheets(video, d: Path, duration: float) -> list:
 def ingest(video, meta: dict, root=ROOT, threshold: float = 0.20) -> Path:
     video = Path(video)
     slug = meta["slug"]
-    if not refs.SLUG.fullmatch(slug):
+    if not SLUG.fullmatch(slug):
         raise IngestError(f"slug {slug!r} must be kebab-case (a-z, 0-9, -)")
-    if meta["format"] not in refs.FORMATS or meta["ground"] not in refs.GROUNDS:
-        raise IngestError(f"format must be one of {refs.FORMATS}, ground one of {refs.GROUNDS}")
+    if meta["format"] not in FORMATS or meta["ground"] not in GROUNDS:
+        raise IngestError(f"format must be one of {FORMATS}, ground one of {GROUNDS}")
     d = Path(root) / "references" / "videos" / slug
     if d.exists():
         raise IngestError(f"{d} already ingested — delete the folder to re-ingest (this discards its analysis)")
@@ -132,7 +140,7 @@ def ingest(video, meta: dict, root=ROOT, threshold: float = 0.20) -> Path:
     try:
         shots = []
         for i, (a, b) in enumerate(spans, 1):
-            s = refs.empty_shot(i, a, b)
+            s = empty_shot(i, a, b)
             for j, t in enumerate(still_times(a, b)):
                 rel = f"stills/{s['id']}-{chr(97 + j)}.jpg"
                 extract_jpeg(video, t, d / rel)
@@ -152,7 +160,6 @@ def ingest(video, meta: dict, root=ROOT, threshold: float = 0.20) -> Path:
     size = sum(p.stat().st_size for p in (d / "stills").iterdir())
     print(f"{len(shots)} shots, {sum(len(s['stills']) for s in shots)} stills ({size / 1e6:.1f} MB), "
           f"{len(sheets)} contact sheets, {len(timeline)} timeline sheets → {d}")
-    print("next: analyse every shot (references/README.md §Analyse), then python3 tools/ref_index.py --prune")
     return d
 
 
@@ -163,9 +170,9 @@ def main(argv, root=ROOT) -> int:
     ap.add_argument("--title", required=True)
     ap.add_argument("--brand", required=True)
     ap.add_argument("--made-by", required=True)
-    ap.add_argument("--ground", required=True, choices=refs.GROUNDS)
+    ap.add_argument("--ground", required=True, choices=GROUNDS)
     ap.add_argument("--url", default="")
-    ap.add_argument("--format", default="long-form", choices=refs.FORMATS)
+    ap.add_argument("--format", default="long-form", choices=FORMATS)
     ap.add_argument("--threshold", type=float, default=0.20)
     if len(argv) < 2:
         print(ap.format_usage().strip())

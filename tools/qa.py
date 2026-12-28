@@ -46,7 +46,6 @@ import brandcheck
 import cadence_scan
 import media
 import project as pj
-import refs
 import runtime_probe
 import scan_flicker
 import sync_lib
@@ -232,23 +231,8 @@ def check_captions(project, brief, rows):
 
 
 def check_patterns(rows, fmt, root=ROOT):
-    """Check 11: every long-form storyboard row cites a kit name or catalogue ID (references/README.md);
-    an ID-shaped token that is not in the registry fails; a pattern with no reviewed exemplar warns."""
-    if fmt != "long-form":
-        return result(11, [], "shorts: no pattern registry yet")
-    lib = refs.load_library(root)
-    findings, warnings = [], []
-    for r in rows:
-        where = f"storyboard.md line {r['line']}"
-        known, unknown = refs.type_ids(r["type"], lib["registry"])
-        if unknown:
-            findings.append(f"{where}: unknown pattern ID(s) {', '.join(unknown)} — use an ID from standards/formats/long-form.md")
-        if not known and not unknown:
-            findings.append(f"{where}: type {r['type']!r} cites no kit name or catalogue ID")
-        warnings += [f"{where}: {pid} has no reviewed reference exemplar yet" for pid in known if not refs.exemplars(lib, pid)]
-    out = result(11, findings, "type column → standards/formats/long-form.md IDs; evidence in references/patterns/")
-    out["warnings"] = warnings
-    return out
+    """Check 11: kept so the numbering stays stable. The long-form pattern list was removed on 2026-12-28."""
+    return result(11, [], "no pattern registry")
 
 
 def settle_findings(diffs, scenes, fps, max_step=SETTLE_MAX) -> list:
