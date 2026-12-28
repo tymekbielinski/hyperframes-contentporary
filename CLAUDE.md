@@ -9,6 +9,7 @@ Follow `docs/video-process.md`. That is the whole process.
 - No HyperFrames for motion graphics.
 - `lib/` is optional: small helpers for motion blur, camera moves, text and marks.
 - `brands/contentporary/` holds the brand's colours and fonts.
+- `templates/review/` is the review page for every project. Copy it, fill in `project.js`, leave `index.html` as it is.
 - `references/videos/` holds stills of videos we like. Add one with `python3 tools/ref_ingest.py <video>`
   (it prints its options when run without arguments).
 

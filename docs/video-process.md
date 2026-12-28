@@ -14,6 +14,9 @@ Tymek's steps, from 2026-12-28. Long-form videos only for now.
 5. **Make the animations.** The AI makes them directly. No HyperFrames for motion graphics.
 6. **Review.** In the review tool we preview the animations, compare iterations, play the full video and add notes.
 
+The review page is the same for every project, for the storyboard and for the animations: copy `templates/review/` into the
+project folder and fill in `project.js`. It stays neutral black and white.
+
 ## Keep it this way
 
 - Few roles.

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review</title>
+<!-- The review page: watch, answer, send. The same file for every project, so don't change it there: everything about a project is in project.js.
+     Keep the footage and pictures in this folder or below it, because some browsers block files above the page. Answers are kept in the browser. -->
+<style>
+@font-face { font-family: "Manrope"; font-weight: 200 800; src: url("Manrope.ttf"); }
+:root { color-scheme: light; --paper: #f4f4f4; --card: #fff; --ink: #111; --soft: #616161; --line: #dadada; --hover: #a8a8a8; --track: #cfcfcf; --main: #111; --main2: #3a3a3a; --pad: clamp(16px, 2.8vw, 40px); --rest: 250px;
+  --fw: max(min(100vw - 2 * var(--pad), 560px), min((100svh - var(--rest)) * 16 / 9, 100vw - 2 * var(--pad) - 304px)); }
+* { box-sizing: border-box; } html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 450 16px/1.5 "Manrope", system-ui, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; } button { cursor: pointer; } button, a, label { touch-action: manipulation; }
+h1, h2, h3, p, ol, ul, figure, dl, dd { margin: 0; padding: 0; } ol, ul { list-style: none; } svg { display: block; flex: none; fill: currentColor; } [hidden] { display: none !important; }
+:focus-visible { outline: 2.5px solid var(--main); outline-offset: 3px; } ::placeholder { color: #6b6b6b; opacity: 1; }
+
+/* the three steps are the instructions */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 60px; padding: 0 var(--pad); background: var(--paper); border-bottom: 1px solid var(--line); } .top > b { font-weight: 750; letter-spacing: -0.02em; white-space: nowrap; }
+.steps { display: flex; gap: 4px; } .steps a { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 7px; border-radius: 20px; color: var(--soft); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; } .steps a:hover { color: var(--ink); } .steps a[aria-current="true"] { background: var(--card); color: var(--ink); font-weight: 700; }
+.n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 13px; font-weight: 750; line-height: 1; } .done .n { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+main { padding: 0 var(--pad) 120px; } section { padding-top: 22px; } section + section { padding-top: 104px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 34px; } #watch .head { align-items: center; margin-bottom: 14px; }
+h1, h2 { display: flex; align-items: center; gap: 14px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; } h1 { font-size: 27px; } h2 { font-size: clamp(28px, 2.8vw, 38px); } h1 small { font-size: inherit; font-weight: 450; color: var(--soft); } h1 .n, h2 .n { width: 34px; height: 34px; font-size: 16px; background: var(--ink); border-color: var(--ink); color: #fff; } .head p { margin-top: 10px; color: var(--soft); font-size: 18px; }
+
+/* 1 watch */
+.tabs { display: flex; padding: 4px; border-radius: 14px; background: #e4e4e4; } .tabs button { height: 36px; padding: 0 16px; border: 0; border-radius: 11px; background: none; font-weight: 650; white-space: nowrap; } .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.stage { display: grid; grid-template-columns: var(--fw) minmax(240px, 360px); gap: 0 24px; } .player { min-width: 0; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #0b0b0b; cursor: pointer; box-shadow: 0 1px 2px #11111140, 0 24px 60px -28px #11111180; } .frame > span { display: none; } .frame > span.on { display: contents; } .frame :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; background: #11111173; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); cursor: default; } .end :is(button, a) { display: flex; align-items: center; height: 54px; padding: 0 26px; border: 0; border-radius: 27px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 700; text-decoration: none; } .end button { background: #ffffff24; color: #fff; box-shadow: inset 0 0 0 1.5px #ffffff90; }
+.ctrl { display: flex; align-items: center; gap: 14px; height: 60px; } .pp { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 108px; height: 42px; padding: 0 18px; border: 0; border-radius: 21px; background: var(--main); color: #fff; font-weight: 700; white-space: nowrap; } .pp:hover { background: var(--main2); } .pp:disabled { background: #9b9b9b; cursor: default; }
+.bar { flex: 1; min-width: 60px; height: 42px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; } .bar::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--main) var(--p, 0%), var(--track) var(--p, 0%)); } .bar::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--main) var(--p, 0%), var(--track) var(--p, 0%)); }
+.bar::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--main); border: 3px solid #fff; box-shadow: 0 1px 4px #0004; } .bar::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--main); border: 3px solid #fff; box-shadow: 0 1px 4px #0004; }
+.time { min-width: 90px; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap; } .time b { color: var(--ink); font-weight: 700; }
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 15px; border: 1px solid var(--line); border-radius: 19px; background: none; font-size: 15px; font-weight: 600; white-space: nowrap; } .quiet:hover { border-color: var(--hover); } .quiet[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.scenes { display: grid; grid-auto-rows: minmax(0, 1fr); align-self: start; height: min(calc(var(--fw) * 9 / 16), 660px); } .scenes li { min-width: 0; min-height: 0; } .scenes button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; width: 100%; height: 100%; padding: 3px 12px 3px 3px; border: 0; border-radius: 9px; background: none; text-align: left; line-height: 1.2; } .scenes button:hover { background: #ffffffa0; } .scenes [aria-current="true"] { background: var(--card); font-weight: 700; }
+.scenes img { height: 100%; max-height: 54px; min-height: 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; } .scenes span { line-height: 1.25; text-wrap: balance; } .scenes small { color: var(--soft); font-size: 14px; font-weight: 450; font-variant-numeric: tabular-nums; }
+.note { display: flex; align-items: center; gap: 12px; width: var(--fw); max-width: 100%; padding: 6px 6px 6px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .note:focus-within { border-color: var(--main); } .note input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; outline: 0; text-overflow: ellipsis; }
+.chip { flex: none; padding: 4px 10px; border: 0; border-radius: 8px; background: #ececec; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; } button.chip:hover { background: #dcdcdc; }
+.notes { width: var(--fw); max-width: 100%; } .notes li { display: flex; align-items: baseline; gap: 12px; padding: 12px 8px; border-bottom: 1px solid var(--line); } .notes p { flex: 1; min-width: 0; overflow-wrap: anywhere; } .notes small { display: block; font-size: 14px; color: var(--soft); }
+.x { padding: 0; border: 0; background: none; color: var(--soft); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } .x:hover { color: var(--ink); }
+
+/* 2 answer */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(330px, 30%), 1fr)); gap: 40px 26px; } .card { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 84px; }
+.pics { display: grid; gap: 10px; } .pics.two { grid-template-columns: 1fr 1fr; } .pics figcaption { margin-top: 6px; font-size: 14px; color: var(--soft); } .pics figure:last-child figcaption { color: var(--ink); font-weight: 700; } .pics button { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #0b0b0b; } .pics img { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; } h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; } .card > p { min-height: 3em; margin: 4px 0 14px; color: var(--soft); text-wrap: pretty; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px 8px 13px; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-weight: 650; cursor: pointer; } .opt:hover { box-shadow: 0 0 0 1px var(--hover); } .opt input { position: absolute; opacity: 0; pointer-events: none; } .opt em { display: block; font-style: normal; font-size: 14px; color: var(--soft); }
+.dot { flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; border: 1.5px solid #a3a3a3; color: transparent; } .opt:has(:checked) { background: var(--ink); color: #fff; box-shadow: none; } .opt :checked ~ .dot { background: #fff; border-color: #fff; color: var(--ink); } .opt:has(:checked) em { color: #cfcfcf; } .opt:has(:focus-visible) { outline: 2.5px solid var(--main); outline-offset: 4px; }
+textarea, .line { display: block; width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); line-height: 1.45; } textarea { min-height: 78px; margin-top: 10px; resize: vertical; } :is(textarea, .line):focus { outline: 0; border-color: var(--main); }
+.mine { margin-top: 10px; } .mine li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; overflow-wrap: anywhere; } .mine .chip { padding: 2px 8px; font-size: 14px; }
+.ask { max-width: 760px; margin-top: 64px; scroll-margin-top: 84px; } .ask h3 { font-size: 23px; } .ask > p { margin: 6px 0 18px; color: var(--soft); } .ask .line { max-width: 420px; }
+
+/* 3 send */
+.send { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 56px; align-items: center; max-width: 1000px; padding: 32px 36px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 30px 70px -44px #11111170; } .send dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; } .send dt { color: var(--soft); white-space: nowrap; } .send dd { font-weight: 650; overflow-wrap: anywhere; } .send dd p + p { margin-top: 4px; } .send dd a { display: inline-block; margin-right: 12px; color: var(--main); text-underline-offset: 3px; }
+.act { width: 270px; text-align: center; } .copy { width: 100%; height: 62px; border: 0; border-radius: 31px; background: var(--main); color: #fff; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; } .copy:hover { background: var(--main2); } .copy.ok { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); } .act p { margin-top: 14px; color: var(--soft); line-height: 1.4; text-wrap: balance; } .act .ok + p { color: var(--ink); font-weight: 700; } .act textarea { font-size: 14px; }
+
+.player:fullscreen { --main: #fff; --main2: #ddd; --track: #4a4a4a; display: flex; flex-direction: column; background: #0b0b0b; color: #fff; padding: 0 24px; } .player:fullscreen .frame { flex: 1; min-height: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; } .player:fullscreen :is(.time, .time b) { color: #fff; } .player:fullscreen .pp { color: #111; } .player:fullscreen .quiet { border-color: #ffffff50; }
+@media (max-width: 1020px) {
+  :root { --fw: min(100vw - 2 * var(--pad), max((100svh - 372px) * 16 / 9, 480px)); } .steps .lg { display: none; } .stage { grid-template-columns: minmax(0, 1fr); } .player { width: var(--fw); margin: 0 auto; } .note, .notes { margin-inline: auto; }
+  .scenes { height: auto; grid-auto-flow: column; grid-auto-rows: auto; grid-auto-columns: 112px; gap: 8px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: thin; } .scenes button { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0 0 6px; font-size: 13.500px; } .scenes img { width: 100%; height: auto; max-height: none; } .scenes span { padding: 0 3px; } .scenes small { display: none; }
+}
+@media (min-width: 720px) { .card:has(.two) { grid-column: span 2; } .card:has(.two) .opts { max-width: 480px; } }
+@media (max-width: 680px) {
+  :root { --fw: calc(100vw - 2 * var(--pad)); } .top > b { display: none; } .steps { width: 100%; justify-content: space-between; } .steps a { gap: 7px; padding: 0 10px 0 6px; } h1 { font-size: 22px; gap: 10px; } .ctrl { flex-wrap: wrap; height: auto; gap: 8px; padding: 10px 0 14px; } .bar { flex: 1 1 100px; } .ctrl .quiet { flex: 1 1 40%; height: 44px; } .cards { grid-template-columns: minmax(0, 1fr); } .card > p { min-height: 0; } .send { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; } .send dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .send dd { margin-bottom: 12px; } .act { width: 100%; } .end :is(button, a) { height: 44px; padding: 0 16px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<body>
+<header class="top">
+  <b id="name"></b>
+  <nav aria-label="Three steps"><ol class="steps">
+    <li><a href="#watch" data-step="watch"><span class="n">1</span><span>Watch<span class="lg"> the <span data-what></span></span></span></a></li>
+    <li><a href="#answer" data-step="answer"><span class="n">2</span><span>Answer <span id="count"></span></span></a></li>
+    <li><a href="#send" data-step="send"><span class="n">3</span><span>Send<span class="lg"> your answers</span></span></a></li>
+  </ol></nav>
+</header>
+<main>
+<section id="watch">
+  <div class="head"><h1><span class="n">1</span><span>Watch the <span data-what></span> <small id="vname"></small></span></h1><div class="tabs" id="tabs" role="group" aria-label="Which version to show" hidden><button data-v="new">New version</button><button data-v="old">Before</button></div></div>
+  <div class="stage">
+    <div class="player" id="player">
+      <div class="frame" id="frame"><video id="v" preload="auto" playsinline></video><div class="end" id="end" hidden><button id="again">Watch again</button><a href="#answer"><span>Answer for each <span data-part></span></span></a></div></div>
+      <div class="ctrl"><button class="pp" id="pp">Play</button><input class="bar" type="range" id="seek" min="0" max="1000" step="any" value="0" aria-label="Place in the video"><span class="time"><b id="now">0:00</b> / <span id="len"></span></span><button class="quiet" id="slow" aria-pressed="false">Half speed</button><button class="quiet" id="full">Full screen</button></div>
+    </div>
+    <ol class="scenes" id="scenes" aria-label="Click one to play it"></ol>
+  </div>
+  <form class="note" id="note"><span class="chip" id="nt">0:00</span><input id="ni" autocomplete="off" aria-label="Note about this moment" placeholder="Something you want changed? Write it here, the time is saved with it."><button class="quiet">Add note</button></form>
+  <ul class="notes" id="notes"></ul>
+</section>
+
+<section id="answer">
+  <div class="head"><div><h2><span class="n">2</span><span>Answer for each <span data-part></span></span></h2><p>If you wrote a note on one, it is already marked “Change it”.</p></div><button class="quiet" id="rest">The rest is good</button></div>
+  <div class="cards" id="cards"></div>
+  <div id="asks"></div>
+</section>
+
+<section id="send">
+  <div class="head"><div><h2><span class="n">3</span>Send your answers</h2><p>Copy them here, then paste them into the chat with Claude.</p></div></div>
+  <div class="send"><dl id="sum"></dl><div class="act"><button class="copy" id="copy">Copy my answers</button><p id="said" role="status"></p></div></div>
+</section>
+</main>
+<script src="project.js"></script>
+<script>
+const P = PROJECT, VERSION = P.version || "v1", PART = P.part || "frame", MANY = PART + "s", FRAMES = P.parts, ASKS = P.questions || [], up = s => s[0].toUpperCase() + s.slice(1);
+let END = FRAMES.at(-1).to;   // the real length comes from the video
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k in e && k !== "list" ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null && k !== "")); return e; };
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60 + 0.001)).padStart(2, "0"), svg = (d, w = 12) => { const s = el("span"); s.innerHTML = `<svg width="${w}" height="${w * 8 / 7}" viewBox="0 0 14 16" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
+const PLAY = "M0 1.500v13c0 1.100 1.200 1.800 2.200 1.200l10.900-6.500c.9-.6.9-1.900 0-2.400L2.200.3C1.200-.3 0 .4 0 1.500z", STOP = "M1 0h3.500v16H1zM9.500 0H13v16H9.500z", TICK = "M12.800 3 5.600 13 1 8.600l1.500-1.500 2.800 2.600L11.100 1.800z";
+const v = $("#v"), num = i => `${i + 1}. ${FRAMES[i].name}`, at = t => FRAMES.findIndex(f => t >= f.from - 0.02 && (t < f.to || END - f.to < 0.3));
+// a picture that is not there yet shows its file name instead
+const img = (src, alt = "", more = {}) => el("img", { alt, ...more, onerror() { this.onerror = null; this.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#1c1c1c"/><text x="480" y="282" fill="#9b9b9b" font-family="sans-serif" font-size="34" text-anchor="middle">${src || "no picture"}</text></svg>`); }, src: src || "none" });
+const still = f => f.card || f.picture, thumb = f => f.thumb || still(f);
+document.title = "Review: " + P.name; $("#name").textContent = P.name; $$("[data-what]").forEach(e => e.textContent = P.what || "video"); $$("[data-part]").forEach(e => e.textContent = PART);
+
+/* what you answered stays in this browser, also after a reload */
+const KEY = `review:${location.pathname}:${VERSION}`; let S = { answers: {}, texts: {}, notes: [], asks: {}, watched: false, sent: "" }; try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+/* ---------- watch ---------- */
+let now = FRAMES[0].from + 0.02, fresh = true, view = "new", last = null, noteAt = null;
+const pics = FRAMES.map(() => { const i = el("span"); $("#frame").insertBefore(i, $("#end")); return i; }), compare = !!P.videoBefore || FRAMES.some(f => f.before);
+const look = () => { FRAMES.forEach((f, i) => { const src = view === "old" && f.before || f.picture; pics[i].replaceChildren(...(src ? [img(src)] : [])); }); $$("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view)); const film = view === "old" && P.videoBefore || P.video; if (film && v.getAttribute("src") !== film) { const run = !v.paused; v.src = film; if (run) v.play().catch(() => {}); } };
+$("#tabs").hidden = !compare; $$("[data-v]").forEach(b => b.onclick = () => { view = b.dataset.v; look(); }); if (!$("#tabs").hidden) document.documentElement.style.setProperty("--rest", "262px");
+const rows = FRAMES.map((f, i) => { const b = el("button", { type: "button", onclick() { go(f.from + 0.02); play(); } }, img(thumb(f)), el("span", { textContent: f.name }), el("small", { textContent: clock(f.from) })); $("#scenes").append(el("li", {}, b)); return b; });
+// keeps the current frame visible in the row of frames, without moving the page
+const follow = b => { const box = $("#scenes"), a = box.getBoundingClientRect(), r = b.getBoundingClientRect(); if (box.scrollWidth > box.clientWidth) { if (r.left < a.left) box.scrollLeft -= a.left - r.left; else if (r.right > a.right) box.scrollLeft += r.right - a.right + 60; } };
+const dead = () => $("#pp").disabled;
+async function play() { if (dead()) return; $("#end").hidden = true; if (fresh || now > END - 0.2) go(0); fresh = false; try { await v.play(); } catch {} ui(); }
+const pause = () => v.pause();
+function go(t) { fresh = false; now = Math.max(0, Math.min(t, END - 0.05)); v.currentTime = now; $("#end").hidden = true; ui(); }
+function ui() {
+  const run = !v.paused, i = at(now), t = fresh ? 0 : now; $("#seek").value = t / END * 1000; $("#seek").style.setProperty("--p", t / END * 100 + "%"); $("#now").textContent = clock(now > END - 0.1 ? Math.round(END) : t); if (!noteAt) $("#nt").textContent = clock(now);
+  if (!dead() && $("#pp").dataset.on !== String(run)) { $("#pp").dataset.on = run; $("#pp").replaceChildren(svg(run ? STOP : PLAY, 13), run ? "Pause" : "Play"); }
+  if (i !== last) { last = i; pics.forEach((p, k) => p.classList.toggle("on", k === i)); rows.forEach((b, k) => b.setAttribute("aria-current", k === i)); if (i >= 0) follow(rows[i]); }
+  if (!S.watched && t > END * 0.9) { S.watched = true; save(); steps(); }
+}
+const tick = () => { if (v.paused) return; now = v.currentTime; if (now >= END - 0.04) { v.pause(); now = END - 0.01; $("#end").hidden = false; } ui(); requestAnimationFrame(tick); };
+v.onplay = tick; v.onpause = ui; v.onended = () => { now = END - 0.01; $("#end").hidden = false; ui(); }; v.onloadedmetadata = () => { if (v.duration > 1) END = v.duration; $("#len").textContent = clock(Math.round(END)); v.currentTime = now; ui(); };
+v.onerror = () => { $("#pp").disabled = true; $("#pp").textContent = "No footage"; $("#pp").title = (P.video || "The footage") + " did not load, so there is nothing to play. The pictures and your answers still work."; };
+$("#len").textContent = clock(Math.round(END)); $("#vname").textContent = VERSION;
+$("#frame").onclick = () => v.paused ? play() : pause(); $("#pp").onclick = () => v.paused ? play() : pause(); $("#end").onclick = e => e.stopPropagation(); $("#again").onclick = () => { go(0); play(); }; $("#seek").oninput = e => go(e.target.value / 1000 * END);
+$("#slow").onclick = e => { v.playbackRate = v.playbackRate === 1 ? 0.5 : 1; e.currentTarget.setAttribute("aria-pressed", v.playbackRate !== 1); };
+$("#full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("#player").requestFullscreen().catch(() => {}); document.onfullscreenchange = () => $("#full").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen";
+addEventListener("pointerup", e => { const b = e.target.closest && e.target.closest("#watch button"); if (b) setTimeout(() => b.blur()); });   // so that the space bar plays and pauses after a click
+addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "range" || e.key === " " && /^(BUTTON|A)$/.test(e.target.tagName)) return; if (e.key === " " && scrollY < innerHeight * 0.8) { e.preventDefault(); v.paused ? play() : pause(); } if (e.target.type === "range") return; const i = FRAMES.findLastIndex(f => f.from <= now + 0.03); if (e.key === "ArrowRight" && i < FRAMES.length - 1) go(FRAMES[i + 1].from + 0.02); if (e.key === "ArrowLeft") go(FRAMES[Math.max(0, i - 1)].from + 0.02); });
+
+/* ---------- notes ---------- */
+const ni = $("#ni"); if (innerWidth <= 680) ni.placeholder = "What should change?";
+ni.onfocus = () => { pause(); if (!noteAt) { noteAt = { t: now }; $("#nt").textContent = clock(now); } }; ni.onblur = () => { if (!ni.value.trim()) { noteAt = null; ui(); } };
+ni.onkeydown = e => { if (e.key === "Escape") { ni.value = ""; ni.blur(); } };
+$("#note").onsubmit = e => { e.preventDefault(); const text = ni.value.trim(); if (!text) return ni.focus(); const t = (noteAt || { t: now }).t, f = FRAMES[at(t)]; S.notes.push({ t, part: f ? f.name : "", text }); S.notes.sort((a, b) => a.t - b.t); if (f) S.answers[f.name] = "change"; ni.value = ""; noteAt = null; ni.blur(); all(); };
+const drop = n => { S.notes.splice(S.notes.indexOf(n), 1); if (n.part && S.answers[n.part] === "change" && !(S.texts[n.part] || "").trim() && !S.notes.some(m => m.part === n.part)) delete S.answers[n.part]; all(); };
+const where = n => { const i = FRAMES.findIndex(f => f.name === n.part); return i < 0 ? "On camera" : num(i); };
+const toTop = () => scrollTo({ top: 0 });
+const chip = n => el("button", { type: "button", className: "chip", title: "Go to this moment", textContent: clock(n.t), onclick() { pause(); go(n.t); toTop(); } });
+const notes = () => $("#notes").replaceChildren(...S.notes.map(n => el("li", {}, chip(n), el("p", {}, el("small", { textContent: where(n) }), n.text), el("button", { type: "button", className: "x", textContent: "Remove", onclick: () => drop(n) }))));
+
+/* ---------- answers ---------- */
+const option = (name, value, label, set, hint) => { const i = el("input", { type: "radio", name, value, onchange: () => set(value) }), d = el("span", { className: "dot" }, svg(TICK, 12)); return el("label", { className: "opt" }, i, d, el("span", {}, label, hint ? el("em", { textContent: hint }) : null)); };
+const cards = FRAMES.map((f, i) => {
+  const show = old => () => { view = old ? "old" : "new"; look(); go(f.from + 0.02); toTop(); play(); }, pic = (src, old) => el("button", { type: "button", title: "Play it", onclick: show(old) }, img(src, (old ? "Before: " : "") + f.name)), src = still(f), was = f.before;
+  const say = el("textarea", { placeholder: "What should be different?", ariaLabel: "What should be different in " + f.name, oninput() { S.texts[f.name] = say.value; save(); summary(); } }), mine = el("ul", { className: "mine" });
+  const set = a => { S.answers[f.name] = a; all(); if (a === "change") say.focus({ preventScroll: true }); }, opts = el("div", { className: "opts" }, option("part-" + i, "good", "Good", set), option("part-" + i, "change", "Change it", set));
+  const card = el("article", { className: "card", id: "part-" + i }, was ? el("div", { className: "pics two" }, el("figure", {}, pic(was, true), el("figcaption", { textContent: "Before" })), el("figure", {}, pic(src), el("figcaption", { textContent: "Now" }))) : el("div", { className: "pics" }, pic(src)),
+    el("div", { className: "title" }, el("h3", { textContent: num(i) }), el("button", { type: "button", className: "quiet", onclick: show(false) }, svg(PLAY, 11), "Play it")), el("p", { textContent: f.about || "" }), opts, mine, say);
+  $("#cards").append(card);
+  return () => { const a = S.answers[f.name], n = S.notes.filter(m => m.part === f.name); opts.querySelectorAll("input").forEach(x => x.checked = x.value === a); say.hidden = a !== "change"; if (say.value !== (S.texts[f.name] || "")) say.value = S.texts[f.name] || ""; say.placeholder = n.length ? `Anything else in this ${PART}?` : "What should be different?"; mine.hidden = !n.length; mine.replaceChildren(...n.map(m => el("li", {}, chip(m), el("span", { textContent: m.text })))); };
+});
+const asks = ASKS.map(q => { const set = a => { S.asks[q.id] = a; all(); }, line = q.write && el("input", { className: "line", placeholder: q.write, ariaLabel: q.q, autocomplete: "off", value: S.asks[q.id] || "", oninput() { S.asks[q.id] = line.value; save(); summary(); } }), opts = q.options && el("div", { className: "opts" }, ...q.options.map(([id, label, hint]) => option(q.id, id, label, set, hint)));
+  $("#asks").append(el("article", { className: "ask", id: "q-" + q.id }, el("h3", { textContent: q.q }), el("p", { textContent: q.text }), line || opts)); return () => opts && opts.querySelectorAll("input").forEach(x => x.checked = x.value === S.asks[q.id]); });
+$("#rest").onclick = () => { FRAMES.forEach(f => S.answers[f.name] ||= "good"); all(); };
+
+/* ---------- send ---------- */
+const own = f => [...S.notes.filter(n => n.part === f.name).map(n => n.text), (S.texts[f.name] || "").trim()].filter(Boolean), reply = q => { const a = (S.asks[q.id] || "").trim(), o = q.options && q.options.find(o => o[0] === a); return q.options ? o ? o[1] : "" : a; };
+const open = () => [...FRAMES.map((f, i) => S.answers[f.name] ? null : ["#part-" + i, String(i + 1), true]), ...ASKS.map(q => reply(q) ? null : ["#q-" + q.id, q.short])].filter(Boolean);
+function text() {
+  const L = [`My answers on the ${P.what || "video"} (${P.name}, ${VERSION}):`]; FRAMES.forEach((f, i) => { const a = S.answers[f.name], t = (S.texts[f.name] || "").trim(); L.push(`${num(i)}: ${a === "good" ? "Good" : a ? "Change it" + (t ? ": " + t : "") : "no answer yet"}`); }); if (ASKS.length) L.push("", ...ASKS.map(q => `${q.short}: ${reply(q) || "no answer yet"}`));
+  if (S.notes.length) L.push("", "Notes:", ...S.notes.map(n => `- ${clock(n.t)}, ${where(n)}: ${n.text}`)); return L.join("\n");
+}
+function summary() {
+  const good = FRAMES.filter(f => S.answers[f.name] === "good").length, change = FRAMES.map((f, i) => [f, i]).filter(([f]) => S.answers[f.name] === "change"), loose = S.notes.filter(n => !n.part), left = open(), row = (a, ...b) => [el("dt", { textContent: a }), el("dd", {}, ...b)];
+  $("#sum").replaceChildren(...(good ? row("Good", good === FRAMES.length ? `All ${MANY}` : `${good} ${good === 1 ? PART : MANY}`) : []), ...(change.length ? row("Change it", ...change.map(([f, i]) => el("p", { textContent: num(i) + (own(f).length ? ": " + own(f).join(". ") : "") }))) : []), ...(loose.length ? row("On camera", ...loose.map(n => el("p", { textContent: `${clock(n.t)}: ${n.text}` }))) : []), ...ASKS.filter(reply).flatMap(q => row(q.short, reply(q))), ...(left.length ? row("Still open", ...[left.filter(x => x[2]), left.filter(x => !x[2])].filter(g => g.length).map(g => el("p", {}, g[0][2] ? up(g.length > 1 ? MANY : PART) + "\u00a0 " : "", ...g.map(([href, t]) => el("a", { href, textContent: t }))))) : []));
+  $("#copy").className = "copy"; $("#copy").textContent = "Copy my answers"; $("#said").textContent = left.length ? left.length === 1 ? "1 answer is still open." : left.length + " answers are still open." : "Everything is answered."; steps();
+}
+function steps() {
+  const n = FRAMES.length + ASKS.length, left = open().length; $("#count").textContent = `${n - left} of ${n}`; $("#rest").hidden = FRAMES.every(f => S.answers[f.name]);
+  const mark = (k, ok, i) => { const a = $(`[data-step=${k}]`); a.classList.toggle("done", ok); a.querySelector(".n").replaceChildren(ok ? svg(TICK, 11) : i); }; mark("watch", S.watched, "1"); mark("answer", !left, "2"); mark("send", !!S.sent && S.sent === text(), "3");
+}
+$("#copy").onclick = async () => {
+  const t = text(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { const x = el("textarea", { value: t, readOnly: true, style: "position:fixed;top:0;left:0;opacity:0" }); document.body.append(x); x.focus({ preventScroll: true }); x.select(); try { ok = document.execCommand("copy"); } catch {} x.remove(); }
+  if (ok) { S.sent = t; save(); $("#copy").className = "copy ok"; $("#copy").textContent = "Copied"; $("#said").textContent = "Now paste them into the chat with Claude (⌘V)."; } else $("#said").replaceChildren("Copying did not work. Select this text and copy it with ⌘C.", el("textarea", { value: t, readOnly: true })); steps();
+};
+function all() { save(); notes(); cards.forEach(f => f()); asks.forEach(f => f()); summary(); }
+
+/* ---------- which step you are at ---------- */
+const spot = () => { let c = "watch"; for (const s of ["answer", "send"]) if ($("#" + s).getBoundingClientRect().top < innerHeight * 0.4) c = s; if (innerHeight + scrollY > document.body.scrollHeight - 4) c = "send"; $$("[data-step]").forEach(a => a.setAttribute("aria-current", a.dataset.step === c)); };
+addEventListener("scroll", spot, { passive: true }); addEventListener("resize", spot);
+look(); all(); ui(); spot();
+</script>
+</body>
+</html>
